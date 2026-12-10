@@ -1,26 +1,3 @@
-"""Скрипт замеров производительности (части 1-2 задания lab3).
-
-Каждая конфигурация запускается отдельным процессом через runner.py,
-вывод отбрасывается. Перед серией -- один прогревочный запуск без
-записи (файл попадает в кеш ОС). Для каждого запуска сохраняются
-реальное время, user, sys, пиковая память и значения всех факторов.
-
-Эксперименты (результаты -- в lab3/results/*.csv, длинный формат):
-
-    uv run lab3/bench.py versions   # все версии x 1, 10, 100 млн строк  -> bench_versions.csv
-    uv run lab3/bench.py variants   # варианты улучшений на 10 млн      -> bench_variants.csv
-    uv run lab3/bench.py phases     # фазы, 1 и 10 млн строк             -> bench_phases.csv
-    uv run lab3/bench.py stations   # число станций, 2 версии            -> bench_stations.csv
-    uv run lab3/bench.py parallel   # (необязательно) число процессов   -> bench_parallel.csv
-    uv run lab3/bench.py recheck --version v5-slots --size 10m   # повтор на защите
-
-Общие ключи:
-    --runs N     число запусков (по умолчанию 5; на 100 млн -- 3)
-    --resume     пропускать уже измеренные конфигурации (если замер прервали);
-                 без --resume запрошенные конфигурации перемеряются заново,
-                 а строки остальных конфигураций в CSV сохраняются
-    --sizes ...  ограничить размеры файлов (например: --sizes 1m 10m)
-"""
 import argparse
 import os
 import sys
@@ -33,7 +10,7 @@ from common import (FIRST, LAB3, LAST, RESULTS, RUNS, RUNS_100M, SIZES, VERSIONS
                     version_script)
 
 TUNED = LAB3 / "variants" / "tuned" / "main.py"
-CHUNKS_MB = [0.0625, 0.25, 1, 4, 16, 64, 256]          # >= 5 значений параметра
+CHUNKS_MB = [0.0625, 0.25, 1, 4, 16, 64, 256]       
 LOOPS = ["split", "partition", "find", "int10", "list"]
 STATIONS = [10, 25, 50, 100, 200, 411]
 
@@ -63,8 +40,6 @@ def run_series(csv_path: Path, configs: list[dict], runs: int, resume: bool) -> 
 
     done, keys = done_configs(csv_path)
     if not resume and csv_path.exists():
-        # перемеряем только запрошенные конфигурации: их старые строки удаляются,
-        # остальные (например, другие размеры файла) сохраняются
         planned = {tuple(str(factors_of(c).get(k, "")) for k in keys) for c in configs}
         old = pd.read_csv(csv_path, dtype=str).fillna("")
         keep = [tuple(r) not in planned for r in old[keys].itertuples(index=False)]
@@ -78,7 +53,7 @@ def run_series(csv_path: Path, configs: list[dict], runs: int, resume: bool) -> 
             continue
         n = cfg.get("runs", runs)
         print(f"{factors}  прогрев + {n} запусков", flush=True)
-        run_measured(cfg["script"], [str(cfg["path"])], cfg.get("env"))      # прогрев
+        run_measured(cfg["script"], [str(cfg["path"])], cfg.get("env"))      
         rows = []
         for run in range(1, n + 1):
             r = run_measured(cfg["script"], [str(cfg["path"])], cfg.get("env"))
@@ -115,11 +90,11 @@ def cmd_variants(a) -> None:
                     "env": {"READ": read, "CHUNK_MB": str(chunk_mb or 16), "LOOP": loop}})
         configs.append(cfg)
 
-    add("base", "lines", "", "split")                      # = v5-slots
-    for mb in CHUNKS_MB:                                   # фактор 1: размер блока
+    add("base", "lines", "", "split")                    
+    for mb in CHUNKS_MB:                                   
         add(f"chunks-{mb:g}MB", "chunks", mb, "split")
-    add("mmap", "mmap", "", "split")                       # фактор 2: способ чтения
-    for loop in LOOPS[1:]:                                 # фактор 3: разбор и хранение
+    add("mmap", "mmap", "", "split")                    
+    for loop in LOOPS[1:]:                              
         add(f"loop-{loop}", "lines", "", loop)
     run_series(RESULTS / "bench_variants.csv", configs, a.runs, a.resume)
 
@@ -149,8 +124,6 @@ def cmd_stations(a) -> None:
 
 
 def cmd_parallel(a) -> None:
-    """Параллельная версия: ресурсы дочерних процессов измеряются снаружи
-    периодическим опросом psutil (раздел 5.4, последний абзац)."""
     rows_n, path, mb = file_info(a.size)
     script = LAB3 / "parallel" / "main.py"
     csv_path = RESULTS / "bench_parallel.csv"
