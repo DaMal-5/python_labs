@@ -158,42 +158,7 @@
 ![время фаз по версиям (составные столбцы)](figures/10_phases_stacked.png)
 
 *Рисунок: время фаз по версиям (составные столбцы).* Самая затратная фаза у `v1-dict` -- «разбор» (64,3 % времени фаз). Переходы: `v2-class` -- «агрегация»; `v3-bytes` -- «разбор»; `v4-rawbytes` -- «разбор»; `v5-slots` -- «разбор».
-
-### Профили cProfile
-
-Первые 5 функций по `tottime` для каждой версии:
-
-| версия      | функция                   |   ncalls |   tottime |   cumtime |   доля |
-|:------------|:--------------------------|---------:|----------:|----------:|-------:|
-| v1-dict     | main.py:read_measurements |        1 |     5.044 |     6.458 |  0.781 |
-| v1-dict     | split str                 | 10000000 |     1.349 |     1.349 |  0.209 |
-| v1-dict     | _codecs.utf_8_decode      |    16817 |     0.057 |     0.057 |  0.009 |
-| v1-dict     | <frozen codecs>:decode    |    16817 |     0.008 |     0.065 |  0.001 |
-| v1-dict     | main.py:print_sorted      |        1 |     0.000 |     0.001 |  0.000 |
-| v2-class    | main.py:read_measurements |        1 |     5.520 |     8.283 |  0.666 |
-| v2-class    | split str                 | 10000000 |     1.402 |     1.402 |  0.169 |
-| v2-class    | stats.py:update           |  9999589 |     1.292 |     1.292 |  0.156 |
-| v2-class    | _codecs.utf_8_decode      |    16817 |     0.062 |     0.062 |  0.007 |
-| v2-class    | <frozen codecs>:decode    |    16817 |     0.008 |     0.070 |  0.001 |
-| v3-bytes    | main.py:read_measurements |        1 |     6.718 |    10.722 |  0.626 |
-| v3-bytes    | split bytes               | 10000000 |     1.472 |     1.472 |  0.137 |
-| v3-bytes    | stats.py:update           |  9999589 |     1.289 |     1.289 |  0.120 |
-| v3-bytes    | decode bytes              | 10000000 |     1.243 |     1.243 |  0.116 |
-| v3-bytes    | read _io.BufferedReader   |        1 |     0.001 |     0.001 |  0.000 |
-| v4-rawbytes | main.py:read_measurements |        1 |     5.332 |     8.060 |  0.661 |
-| v4-rawbytes | split bytes               | 10000000 |     1.427 |     1.427 |  0.177 |
-| v4-rawbytes | stats.py:update           |  9999589 |     1.301 |     1.301 |  0.161 |
-| v4-rawbytes | read _io.BufferedReader   |        1 |     0.001 |     0.001 |  0.000 |
-| v4-rawbytes | stats.py:__repr__         |      411 |     0.000 |     0.001 |  0.000 |
-| v5-slots    | main.py:read_measurements |        1 |     5.291 |     7.966 |  0.664 |
-| v5-slots    | split bytes               | 10000000 |     1.411 |     1.411 |  0.177 |
-| v5-slots    | stats.py:update           |  9999589 |     1.263 |     1.263 |  0.158 |
-| v5-slots    | read _io.BufferedReader   |        1 |     0.000 |     0.000 |  0.000 |
-| v5-slots    | stats.py:__repr__         |      411 |     0.000 |     0.001 |  0.000 |
-
-![доли собственного времени функций по версиям (тепловая карта)](figures/11_profile_heatmap.png)
-
-*Рисунок: доли собственного времени функций по версиям (тепловая карта).* Видно перераспределение времени: в версиях с классом появляется строка `update`, при переходе на `bytes` вместо `str split` -- `bytes split`, в `v3-bytes` -- миллионы вызовов `decode`, исчезающие в `v4-rawbytes`.
+ `decode`, исчезающие в `v4-rawbytes`.
 
 ## 6. Ресурсы во времени (пункт 2.6)
 
