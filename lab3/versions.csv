@@ -1,0 +1,6 @@
+version,commit,change
+v1-dict,acbb935,"исходная версия lab1: словарь списков [min, max, sum, count], текстовый режим, str.split"
+v2-class,2e0ce55,"класс StationStats (update, merge, свойства, __repr__); остальное как в v1-dict"
+v3-bytes,afdc547,"бинарное чтение файла и bytes.split; decode названия станции в каждой строке"
+v4-rawbytes,9c99cee,"ключи словаря -- сырые bytes, decode только при выводе"
+v5-slots,3768c5c,"__slots__ в StationStats (итоговая версия lab2)"

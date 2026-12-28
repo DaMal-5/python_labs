@@ -1,0 +1,7 @@
+method,bytes_per_object
+list,87.64
+dict,183.748
+class,104.1032
+class-slots,64.0488
+dataclass,104.0952
+dataclass-slots,64.0424
